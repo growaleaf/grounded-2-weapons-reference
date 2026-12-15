@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grounded 2: Weapon &amp; Tool Stats Reference</title>
+<style>
+  :root {
+    --bg: #15171e;
+    --panel: #1f222c;
+    --border: #363a48;
+    --text: #e8e9ee;
+    --muted: #949aad;
+    --accent: #6b8c4c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+  }
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 16px 64px;
+  }
+  h1 {
+    font-size: 1.4rem;
+    margin: 0 0 4px;
+  }
+  h2 {
+    font-size: 1.05rem;
+    margin: 0 0 12px;
+  }
+  p.sub {
+    color: var(--muted);
+    margin: 0 0 24px;
+    font-size: 0.9rem;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  input[type="text"], select {
+    padding: 10px;
+    font-size: 1rem;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    width: 100%;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 4px;
+  }
+  .controls > div {
+    flex: 1 1 180px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    margin-top: 16px;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    color: var(--muted);
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  th.active {
+    color: var(--text);
+  }
+  th .arrow {
+    font-size: 0.75em;
+    margin-left: 4px;
+  }
+  td.num, th.num {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .empty {
+    color: var(--muted);
+    font-size: 0.9rem;
+    padding: 12px 0;
+  }
+  .reset-btn {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .reset-btn:hover {
+    border-color: var(--accent);
+  }
+  footer {
+    color: var(--muted);
+    font-size: 0.78rem;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+    margin-top: 32px;
+  }
+  footer p { margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Grounded 2: Weapon &amp; Tool Stats Reference</h1>
+  <p class="sub">Standing at the crafting bench, deciding what to make next. Filter by tier and type, sort by damage or stun, and see the best-hitting pick at each tier before you spend the resources.</p>
+
+  <div class="panel">
+    <h2>Best damage per tier</h2>
+    <table id="top-table">
+      <thead>
+        <tr>
+          <th>Tier</th>
+          <th>Item</th>
+          <th>Type</th>
+          <th class="num">Damage</th>
+          <th class="num">Stun</th>
+        </tr>
+      </thead>
+      <tbody id="top-tbody"></tbody>
+    </table>
+    <div id="top-empty" class="empty" style="display:none;">No items with a recorded damage value.</div>
+  </div>
+
+  <div class="panel">
+    <h2>All weapons and tools</h2>
+    <div class="controls">
+      <div style="flex: 1 1 100%;">
+        <label for="search-input">Search by name</label>
+        <input type="text" id="search-input" placeholder="e.g. Cutlass">
+      </div>
+      <div>
+        <label for="tier-filter">Tier</label>
+        <select id="tier-filter">
+          <option value="">Any tier</option>
+        </select>
+      </div>
+      <div>
+        <label for="type-filter">Type</label>
+        <select id="type-filter">
+          <option value="">Any type</option>
+        </select>
+      </div>
+      <div style="flex: 0 0 auto; align-self: flex-end;">
+        <button type="button" class="reset-btn" id="reset-btn">Reset filters</button>
+      </div>
+    </div>
+    <table id="item-table">
+      <thead>
+        <tr>
+          <th data-key="name">Name<span class="arrow"></span></th>
+          <th data-key="type">Type<span class="arrow"></span></th>
+          <th data-key="tierNum" class="num">Tier<span class="arrow"></span></th>
+          <th data-key="damageNum" class="num">Damage<span class="arrow"></span></th>
+          <th data-key="stunNum" class="num">Stun<span class="arrow"></span></th>
+          <th data-key="speed">Speed<span class="arrow"></span></th>
+          <th data-key="ammoType">Ammo Type<span class="arrow"></span></th>
+          <th data-key="howToUnlock">How to Unlock<span class="arrow"></span></th>
+        </tr>
+      </thead>
+      <tbody id="item-tbody"></tbody>
+    </table>
+    <div id="item-empty" class="empty" style="display:none;">No weapons or tools match this filter combination.</div>
+  </div>
+
+  <footer id="disclosure">
+    <p>Data source: bloxodes.com, "All 109 Weapons and Tools and How to Get Them in Grounded 2" (https://bloxodes.com/wiki/grounded-2/weapons-tools). Fetched 2026-12-15.</p>
+    <p>109 weapons and tools parsed across nine type sections (One-Handed, Shield, Two-Handed, Dual Wield, Bow, Greatbow, Candy Staves, Turret Ammo, Omni-Tool). Damage is the value or highest listed value where the source gives multiple numbers (e.g. light/light/heavy hits); stats missing from the source are left blank. Single source; verify in game.</p>
+  </footer>
+</main>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  function text(v) {
+    return v === null || v === undefined || v === "" ? "" : String(v);
+  }
+
+  function num(v) {
+    return v === null || v === undefined ? "" : String(v);
+  }
+
+  function uniqueSorted(arr) {
+    return Array.from(new Set(arr.filter(Boolean))).sort(function (a, b) {
+      return a.localeCompare(b);
+    });
+  }
+
+  function appendCell(tr, value, cls) {
+    var td = document.createElement("td");
+    if (cls) td.className = cls;
+    td.textContent = value;
+    tr.appendChild(td);
+  }
+
+  // ---- Best damage per tier ----
+
+  var topTbody = document.getElementById("top-tbody");
+  var topEmpty = document.getElementById("top-empty");
+
+  function renderTop() {
+    var byTier = {};
+    WEAPONS.forEach(function (w) {
+      if (w.tierNum === null || w.damageNum === null) return;
+      if (!byTier[w.tierNum] || w.damageNum > byTier[w.tierNum].damageNum) {
+        byTier[w.tierNum] = w;
+      }
+    });
+    var tiers = Object.keys(byTier).map(Number).sort(function (a, b) { return a - b; });
+
+    topTbody.innerHTML = "";
+    if (tiers.length === 0) {
+      topEmpty.style.display = "block";
+      return;
+    }
+    topEmpty.style.display = "none";
+
+    tiers.forEach(function (t) {
+      var w = byTier[t];
+      var tr = document.createElement("tr");
+      appendCell(tr, "Tier " + t);
+      appendCell(tr, w.name);
+      appendCell(tr, text(w.type));
+      appendCell(tr, num(w.damageNum), "num");
+      appendCell(tr, num(w.stunNum), "num");
+      topTbody.appendChild(tr);
+    });
+  }
+
+  renderTop();
+
+  // ---- All weapons/tools table ----
+
+  var searchInput = document.getElementById("search-input");
+  var tierFilter = document.getElementById("tier-filter");
+  var typeFilter = document.getElementById("type-filter");
+  var resetBtn = document.getElementById("reset-btn");
+  var itemTbody = document.getElementById("item-tbody");
+  var itemEmpty = document.getElementById("item-empty");
+  var headers = document.querySelectorAll("#item-table th[data-key]");
+
+  var allTiers = Array.from(new Set(WEAPONS.map(function (w) { return w.tierNum; }).filter(function (t) { return t !== null; })))
+    .sort(function (a, b) { return a - b; });
+  var allTypes = uniqueSorted(WEAPONS.map(function (w) { return w.type; }));
+
+  allTiers.forEach(function (t) {
+    var opt = document.createElement("option");
+    opt.value = String(t);
+    opt.textContent = "Tier " + t;
+    tierFilter.appendChild(opt);
+  });
+  allTypes.forEach(function (t) {
+    var opt = document.createElement("option");
+    opt.value = t;
+    opt.textContent = t;
+    typeFilter.appendChild(opt);
+  });
+
+  var sortKey = "name";
+  var sortDir = 1;
+
+  function matchesTier(w, val) {
+    if (!val) return true;
+    return String(w.tierNum) === val;
+  }
+
+  function matchesType(w, val) {
+    if (!val) return true;
+    return w.type === val;
+  }
+
+  function currentRows() {
+    var q = searchInput.value.trim().toLowerCase();
+    var tier = tierFilter.value;
+    var type = typeFilter.value;
+
+    var rows = WEAPONS.filter(function (w) {
+      return (q.length === 0 || w.name.toLowerCase().indexOf(q) !== -1) &&
+        matchesTier(w, tier) &&
+        matchesType(w, type);
+    });
+
+    rows = rows.slice().sort(function (a, b) {
+      var av = a[sortKey];
+      var bv = b[sortKey];
+      var aMissing = av === null || av === undefined;
+      var bMissing = bv === null || bv === undefined;
+      if (aMissing && bMissing) return 0;
+      if (aMissing) return 1;
+      if (bMissing) return -1;
+      if (typeof av === "string") {
+        return sortDir * av.localeCompare(bv);
+      }
+      return sortDir * (av - bv);
+    });
+    return rows;
+  }
+
+  function renderItems() {
+    var rows = currentRows();
+    itemTbody.innerHTML = "";
+    if (rows.length === 0) {
+      itemEmpty.style.display = "block";
+      return;
+    }
+    itemEmpty.style.display = "none";
+
+    rows.forEach(function (w) {
+      var tr = document.createElement("tr");
+      appendCell(tr, w.name);
+      appendCell(tr, text(w.type));
+      appendCell(tr, text(w.tier), "num");
+      appendCell(tr, num(w.damageNum), "num");
+      appendCell(tr, num(w.stunNum), "num");
+      appendCell(tr, text(w.speed));
+      appendCell(tr, text(w.ammoType));
+      appendCell(tr, text(w.howToUnlock));
+      itemTbody.appendChild(tr);
+    });
+  }
+
+  headers.forEach(function (th) {
+    th.addEventListener("click", function () {
+      var key = th.getAttribute("data-key");
+      if (sortKey === key) {
+        sortDir = -sortDir;
+      } else {
+        sortKey = key;
+        sortDir = 1;
+      }
+      headers.forEach(function (h) {
+        h.classList.remove("active");
+        var arrow = h.querySelector(".arrow");
+        if (arrow) arrow.textContent = "";
+      });
+      th.classList.add("active");
+      var arrow = th.querySelector(".arrow");
+      if (arrow) arrow.textContent = sortDir === 1 ? "↑" : "↓";
+      renderItems();
+    });
+  });
+
+  searchInput.addEventListener("input", renderItems);
+  tierFilter.addEventListener("change", renderItems);
+  typeFilter.addEventListener("change", renderItems);
+  resetBtn.addEventListener("click", function () {
+    searchInput.value = "";
+    tierFilter.value = "";
+    typeFilter.value = "";
+    renderItems();
+  });
+
+  renderItems();
+})();
+</script>
+</body>
+</html>
